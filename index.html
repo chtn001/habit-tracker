@@ -29,7 +29,7 @@ th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-in
 .name textarea{color:var(--text);font-weight:600;font-size:14px}
 .name textarea::placeholder{color:var(--muted);opacity:1;font-weight:400}
 .name button,.gap{border:none;color:var(--muted);padding:2px 0;width:22px;flex:none}
-.streak{font-size:12px;font-weight:700;white-space:pre;padding:2px 0 0 26px}
+
 .cell{width:30px;height:30px;padding:0;border-radius:6px}
 .is-today{background:var(--soft)}
 th.is-today{color:var(--accent)}
@@ -54,6 +54,7 @@ th.is-today{color:var(--accent)}
     <div class="scroll" id="scroll"><table id="grid"></table></div>
     <button id="add">+ Add habit</button>
   </section>
+  <section><h2>Daily Progress</h2><p id="summary"></p><div class="scroll" id="graphBox"></div><p id="dayInfo">Kisi dot par tap karo</p></section>
   <section><h2>Notes</h2><textarea id="notes" placeholder="Write down your thoughts..."></textarea></section>
   <div class="actions">
     <button id="print">Print / Save PDF</button>
@@ -89,13 +90,6 @@ function load(){
   habits=rowsOf(data);
   const blank=h=>!h.name&&!h.marks.some(Boolean);
   while(habits.length>5&&blank(habits[habits.length-1]))habits.pop();
-  if(!habits.some(h=>h.name)){
-    // carry names over: nearest earlier month, else saved list
-    let names=[];
-    for(let i=1;i<12&&!names.length;i++) names=(read(key((cur-i+12)%12),{}).habitsText||[]).filter(Boolean);
-    if(!names.length) names=read('tracker_habits',[]);
-    names.forEach((n,i)=>{if(habits[i])habits[i].name=n;else habits.push({name:n,marks:Array(31).fill('')})});
-  }
   while(habits.length<5)habits.push({name:'',marks:Array(31).fill('')});
   $('notes').value=data.notes||'';
   $('userName').value=localStorage.getItem('tracker_global_userName')||data.name||'';
@@ -106,20 +100,6 @@ function save(){
   localStorage.setItem('tracker_global_userName',$('userName').value);
   const names=habits.map(h=>h.name).filter(Boolean);
   if(names.length) localStorage.setItem('tracker_habits',JSON.stringify(names));
-}
-function streak(h,i){
-  const now=new Date(),since=read('tracker_reset',{})[h.name]||0,months={};
-  let n=0;
-  for(let k=0;k<334;k++){
-    const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);
-    if(day.getTime()<since)break;
-    const m=day.getMonth(),rows=months[m]||(months[m]=rowsOf(read(key(m),{})));
-    const row=h.name?rows.find(r=>r.name===h.name):rows[i];
-    const v=row?row.marks[day.getDate()-1]:'';
-    if(v==='✓')n++;
-    else if(v==='✗')break; // only a cross breaks the streak; blank days are skipped
-  }
-  return n;
 }
 const cls=v=>v==='✓'?'done':v==='✗'?'missed':'';
 function toggle(i,d){
@@ -150,19 +130,7 @@ function draw(){
     const fit=()=>{name.style.height='auto';name.style.height=name.scrollHeight+'px'};
     name.oninput=()=>{h.name=name.value.replace(/\n/g,' ').trim();save();fit()};
     name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();name.blur()}};
-    const before=h.name;
-    name.onchange=()=>{
-      const now=new Date();
-      // a changed habit starts its streak again from today
-      if(cur===now.getMonth()&&h.name&&h.name!==before&&(before||h.marks.some(Boolean))){
-        const reset=read('tracker_reset',{});
-        reset[h.name]=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
-        localStorage.setItem('tracker_reset',JSON.stringify(reset));
-        h.marks[now.getDate()-1]='';
-        save();
-      }
-      draw();
-    };
+    name.onchange=()=>draw();
     if(i<5) el('span',{className:'gap'},box);
     else el('button',{textContent:'✕',title:'Delete habit',onclick:()=>{
       ask(`"${h.name||'Habit '+(i+1)}" ko ${MONTHS[cur]} se hatana hai?`,()=>{
@@ -171,10 +139,6 @@ function draw(){
       save();draw();
       });
     }},box);
-    let run=0,best=0;
-    const since=read('tracker_reset',{})[h.name]||0,yr=now.getFullYear();
-    h.marks.slice(0,days).forEach((v,d)=>{if(new Date(yr,cur,d+1).getTime()<since)v='';run=v==='✓'?run+1:v==='✗'?0:run;best=Math.max(best,run)});
-    el('div',{className:'streak',textContent:`🔥 Streak ${streak(h,i)}  ·  `+`🏆 Max ${best}`},box.parentElement);
     for(let d=0;d<days;d++)
       el('button',{className:'cell '+cls(h.marks[d]),textContent:h.marks[d],onclick:()=>toggle(i,d)},el('td',{className:mark(d)},tr));
   });
@@ -182,6 +146,30 @@ function draw(){
   $('add').disabled=habits.length>=10;
   $('add').textContent=habits.length>=10?'Max 10 habits':`+ Add habit (${habits.length}/10)`;
   $('scroll').scrollLeft=left;
+  drawGraph();
+}
+function drawGraph(){
+  const now=new Date(),isNow=cur===now.getMonth(),days=daysIn(cur);
+  const active=habits.filter(h=>h.name||h.marks.some(Boolean)),total=active.length||habits.length;
+  const counts=Array.from({length:days},(_,d)=>active.filter(h=>h.marks[d]==='✓').length);
+  const ticked=active.some(h=>h.marks.slice(0,days).some(Boolean));
+  const shown=isNow?counts.slice(0,now.getDate()):ticked?counts:[];
+  const sum=shown.reduce((a,b)=>a+b,0),best=Math.max(0,...shown);
+  $('summary').textContent=sum?`⭐ Best din: ${shown.indexOf(best)+1} ${MONTHS[cur]} (${best}/${total})  ·  ✅ Total ticks: ${sum}`:'Abhi koi tick nahi';
+  $('dayInfo').textContent='Kisi dot par tap karo';
+  const x=d=>40+d*30,y=n=>190-n/total*165;
+  let svg=`<svg width="${x(days-1)+20}" height="220" style="display:block;font-size:11px;fill:var(--muted)">`;
+  for(let n=0;n<=total;n++) svg+=`<line x1="28" x2="${x(days-1)}" y1="${y(n)}" y2="${y(n)}" style="stroke:var(--line)"/><text x="10" y="${y(n)+4}">${n}</text>`;
+  for(let d=0;d<days;d++) svg+=`<text x="${x(d)}" y="212" text-anchor="middle">${d+1}</text>`;
+  svg+=`<polyline fill="none" stroke="#4f46e5" stroke-width="2.5" points="${shown.map((n,d)=>x(d)+','+y(n)).join(' ')}"/>`;
+  shown.forEach((n,d)=>{
+    const full=n===total&&n>0;
+    svg+=`<circle data-d="${d}" cx="${x(d)}" cy="${y(n)}" r="${full?8:5}" fill="${full?'#22c55e':'#4f46e5'}" style="cursor:pointer"><title>${d+1} ${MONTHS[cur]}: ${n}/${total}</title></circle>`;
+  });
+  const box=$('graphBox'),pos=box.scrollLeft;
+  box.innerHTML=svg+'</svg>';
+  box.scrollLeft=pos;
+  box.onclick=e=>{const c=e.target.closest('circle');if(c)$('dayInfo').textContent=c.textContent};
 }
 function drawChart(){
   $('chart').replaceChildren();
