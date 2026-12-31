@@ -1,504 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Habit Tracker</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .tracker-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 15px;
-            margin-bottom: 25px;
-        }
-
-        .meta-inputs select, .meta-inputs input {
-            border: none;
-            border-bottom: 1px solid #ccc;
-            font-size: 16px;
-            padding: 5px;
-            margin-right: 20px;
-            outline: none;
-            background: transparent;
-            font-weight: bold;
-        }
-
-        .motto {
-            text-align: right;
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        h2 {
-            margin: 30px 0 15px 0;
-            color: #2c3e50;
-            border-left: 5px solid #3498db;
-            padding-left: 10px;
-        }
-
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            background: #fff;
-        }
-
-        th, td {
-            border: 1px solid #e0e0e0;
-            text-align: center;
-            padding: 6px;
-            font-size: 14px;
-        }
-
-        th {
-            background-color: #f8f9fa;
-            font-weight: 600;
-        }
-
-        .habit-input {
-            width: 90%;
-            border: none;
-            outline: none;
-            font-size: 14px;
-            background: transparent;
-        }
-
-        .tracker-select {
-            width: 100%;
-            height: 100%;
-            border: none;
-            outline: none;
-            background: transparent;
-            text-align: center;
-            font-weight: bold;
-            cursor: pointer;
-            appearance: none;
-            -webkit-appearance: none;
-        }
-
-        .status-checked {
-            background-color: #2ecc71 !important;
-            color: white !important;
-        }
-
-        .status-crossed {
-            background-color: #e74c3c !important;
-            color: white !important;
-        }
-
-        .hour-label {
-            background-color: #f8f9fa;
-            font-weight: bold;
-            width: 80px;
-        }
-
-        .sleep-select {
-            font-size: 22px;
-            line-height: 1;
-            color: #000;
-        }
-
-        .career-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: #fdfdfd;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.01);
-        }
-
-        .circle-container {
-            position: relative;
-            width: 160px;
-            height: 160px;
-        }
-
-        .circle-container svg {
-            transform: rotate(-90deg);
-            width: 100%;
-            height: 100%;
-        }
-
-        .circle-bg {
-            fill: none;
-            stroke: #f1f2f6;
-            stroke-width: 12;
-        }
-
-        .circle-progress {
-            fill: none;
-            stroke: #9b59b6; 
-            stroke-width: 12;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 0.35s;
-            transform-origin: 50% 50%;
-        }
-
-        .circle-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-        }
-
-        .hours-number {
-            font-size: 28px;
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .hours-label {
-            font-size: 11px;
-            color: #7f8c8d;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .career-controls {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .btn-control {
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            border: none;
-            font-size: 22px;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.2s;
-        }
-
-        .btn-minus { background-color: #e74c3c; }
-        .btn-minus:hover { background-color: #c0392b; transform: scale(1.05); }
-
-        .btn-plus { background-color: #2ecc71; }
-        .btn-plus:hover { background-color: #27ae60; transform: scale(1.05); }
-
-        textarea {
-            width: 100%;
-            height: 120px;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            resize: vertical;
-            font-family: inherit;
-            box-sizing: border-box;
-        }
-
-        .actions {
-            margin-top: 20px;
-            display: flex;
-            gap: 10px;
-        }
-
-        button {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        button:hover {
-            background-color: #2980b9;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--soft:#eef2ff;--green:#22c55e;--red:#ef4444}
+:root.dark{--bg:#0f1117;--card:#181b23;--text:#e5e7eb;--muted:#9ca3af;--line:#2c313c;--accent:#818cf8;--soft:#282c4a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1200px;margin:auto}
+section,header{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+header,.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:20px;margin:0 auto 0 0}
+h2{font-size:16px;margin:0 0 12px}
+input,select,textarea,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button,select{cursor:pointer}
+textarea{width:100%;height:100px;resize:vertical}
+.done{background:var(--green)!important;color:#fff!important}
+.missed{background:var(--red)!important;color:#fff!important}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table{border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:3px}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.name{display:flex;align-items:center;gap:4px;width:220px;text-align:left}
+.name textarea{flex:1;min-width:0;width:auto;height:auto;border:none;padding:4px;resize:none;overflow:hidden;line-height:1.35;background:transparent}
+.num{font-weight:700;min-width:20px;text-align:right}
+.name button,.gap{border:none;color:var(--muted);padding:2px 0;width:22px;flex:none}
+.streak{font-size:12px;white-space:nowrap}
+.cell{width:30px;height:30px;padding:0;border-radius:6px}
+.is-today{background:var(--soft)}
+th.is-today{color:var(--accent)}
+.danger{margin-left:auto;color:var(--red);border-color:var(--red)}
+.row{display:grid;grid-template-columns:90px 1fr 110px;gap:12px;align-items:center;margin-bottom:12px;font-size:13px}
+.tag{color:#fff;border-radius:6px;padding:5px;text-align:center;font-weight:600}
+.bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--line)}
+@media print{.actions,#add,header button{display:none}}
+</style>
 </head>
 <body>
-
-<div class="tracker-container">
-    <div class="header">
-        <div class="meta-inputs">
-            <label><strong>MONTH:</strong> 
-                <select id="monthSelector" onchange="loadTracker()">
-                    <option value="January">January</option>
-                    <option value="February">February</option>
-                    <option value="March">March</option>
-                    <option value="April">April</option>
-                    <option value="May" selected>May</option>
-                    <option value="June">June</option>
-                    <option value="July">July</option>
-                    <option value="August">August</option>
-                    <option value="September">September</option>
-                    <option value="October">October</option>
-                    <option value="November">November</option>
-                    <option value="December">December</option>
-                </select>
-            </label>
-            <label><strong>NAME:</strong> <input type="text" id="userNameInput" placeholder="Your Name"></label>
-        </div>
-        <div class="motto">
-            <div>BE CONSISTENT</div>
-            <div style="color: #e74c3c;">NEVER GIVE UP!</div>
-        </div>
-    </div>
-
-    <h2>HABITS / DAYS</h2>
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr id="habits-header">
-                    <th style="width: 200px;">Habits</th>
-                </tr>
-            </thead>
-            <tbody id="habits-body"></tbody>
-        </table>
-    </div>
-
-    <h2>SLEEP GRAPH</h2>
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr id="sleep-header">
-                    <th style="width: 80px;">Sleep</th>
-                </tr>
-            </thead>
-            <tbody id="sleep-body"></tbody>
-        </table>
-    </div>
-
-    <h2>CAREER HOURS</h2>
-    <div class="career-section">
-        <div class="circle-container">
-            <svg>
-                <circle class="circle-bg" cx="80" cy="80" r="70"></circle>
-                <circle class="circle-progress" id="progressRing" cx="80" cy="80" r="70"></circle>
-            </svg>
-            <div class="circle-text">
-                <div class="hours-number" id="careerHoursDisplay">0</div>
-                <div class="hours-label">Hours</div>
-            </div>
-        </div>
-        <div class="career-controls">
-            <button class="btn-control btn-minus" onclick="adjustCareerHours(-1)">−</button>
-            <button class="btn-control btn-plus" onclick="adjustCareerHours(1)">+</button>
-        </div>
-        <div style="margin-top: 10px; font-size: 12px; color: #95a5a6;">
-            Target: 100 Hours / Month
-        </div>
-    </div>
-
-    <h2>NOTES</h2>
-    <textarea id="notesArea" placeholder="Write down your thoughts..."></textarea>
-
-    <div class="actions">
-        <button onclick="saveTracker()">Save Data</button>
-        <button onclick="window.print()" style="background-color: #7f8c8d;">Print / Save PDF</button>
-    </div>
+<main>
+<header>
+  <h1>Habit Tracker</h1>
+  <input id="userName" placeholder="Your name">
+  <select id="month"></select>
+  <button id="theme" title="Dark mode"></button>
+</header>
+<div id="monthView">
+  <section>
+    <h2>Monthly grid</h2>
+    <div class="scroll" id="scroll"><table id="grid"></table></div>
+    <button id="add">+ Add habit</button>
+  </section>
+  <section><h2>Notes</h2><textarea id="notes" placeholder="Write down your thoughts..."></textarea></section>
+  <div class="actions">
+    <button id="print">Print / Save PDF</button>
+    <button class="danger" id="delBtn"></button>
+    <select class="danger" id="delMenu">
+      <option value="">🗑 Delete data…</option>
+      <option value="month">Sirf January ka data</option>
+      <option value="year">Poore saal ka data</option>
+    </select>
+  </div>
 </div>
-
+<section id="chartView" hidden><h2>Year chart (🟩 done, 🟥 missed)</h2><div id="chart"></div></section>
+</main>
+<dialog id="ask" style="background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:320px">
+  <p id="askText"></p>
+  <button id="askNo">Cancel</button> <button id="askYes" class="danger">Delete</button>
+</dialog>
 <script>
-    const totalDays = 31;
-    const totalHabits = 10;
-    const sleepHours = [9, 8, 7, 6, 5];
-    
-    let totalCareerHours = 0;
-    const careerTarget = 100; 
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const COLORS=['#3498db','#e84393','#16a085','#f39c12','#8e44ad','#d35400','#475569','#0097a7','#795548','#c0392b','#607d8b','#3f51b5'];
+const $=id=>document.getElementById(id);
+const key=m=>'habitTrackerData_'+MONTHS[m];
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const daysIn=m=>new Date(new Date().getFullYear(),m+1,0).getDate();
+let habits=[],cur=new Date().getMonth();
 
-    const habitsHeader = document.getElementById('habits-header');
-    const sleepHeader = document.getElementById('sleep-header');
-    
-    for (let day = 1; day <= totalDays; day++) {
-        habitsHeader.innerHTML += `<th>${day}</th>`;
-        sleepHeader.innerHTML += `<th>${day}</th>`;
+// same format as before: 31 marks per habit
+function rowsOf(data){
+  return (data.habitsText||[]).map((name,i)=>({name,marks:Array.from({length:31},(_,d)=>(data.habitsSelection||[])[i*31+d]||'')}));
+}
+function load(){
+  const data=read(key(cur),{});
+  habits=rowsOf(data);
+  const blank=h=>!h.name&&!h.marks.some(Boolean);
+  while(habits.length>5&&blank(habits[habits.length-1]))habits.pop();
+  if(!habits.some(h=>h.name)){
+    // carry names over: nearest earlier month, else saved list
+    let names=[];
+    for(let i=1;i<12&&!names.length;i++) names=(read(key((cur-i+12)%12),{}).habitsText||[]).filter(Boolean);
+    if(!names.length) names=read('tracker_habits',[]);
+    names.forEach((n,i)=>{if(habits[i])habits[i].name=n;else habits.push({name:n,marks:Array(31).fill('')})});
+  }
+  while(habits.length<5)habits.push({name:'',marks:Array(31).fill('')});
+  $('notes').value=data.notes||'';
+  $('userName').value=localStorage.getItem('tracker_global_userName')||data.name||'';
+}
+function save(){
+  localStorage.setItem(key(cur),JSON.stringify({...read(key(cur),{}),name:$('userName').value,
+    habitsText:habits.map(h=>h.name),habitsSelection:habits.flatMap(h=>h.marks),notes:$('notes').value}));
+  localStorage.setItem('tracker_global_userName',$('userName').value);
+  const names=habits.map(h=>h.name).filter(Boolean);
+  if(names.length) localStorage.setItem('tracker_habits',JSON.stringify(names));
+}
+function streak(h){
+  const now=new Date();
+  let m=now.getMonth(),d=now.getDate()-1,n=0,marks=h.marks;
+  if(marks[d]!=='✓') d--; // today not done yet: count till yesterday
+  for(let step=0;step<366;step++,d--){
+    if(d<0){
+      m=(m+11)%12; if(m===now.getMonth()) break;
+      const old=h.name&&rowsOf(read(key(m),{})).find(r=>r.name===h.name);
+      if(!old) break;
+      marks=old.marks; d=daysIn(m)-1;
     }
+    if(marks[d]!=='✓') break;
+    n++;
+  }
+  return n;
+}
+const cls=v=>v==='✓'?'done':v==='✗'?'missed':'';
+function toggle(i,d){
+  const h=habits[i];
+  h.marks[d]=h.marks[d]===''?'✓':h.marks[d]==='✓'?'✗':'';
+  save();draw();
+}
+function ask(msg,yes){
+  const box=$('ask'),close=()=>box.removeAttribute('open');
+  $('askText').textContent=msg;
+  $('askNo').onclick=close;
+  $('askYes').onclick=()=>{close();yes()};
+  if(box.showModal)box.showModal();else box.setAttribute('open','');
+}
+function el(tag,props,parent){const e=Object.assign(document.createElement(tag),props);if(parent)parent.append(e);return e}
 
-    const habitsBody = document.getElementById('habits-body');
-    for (let i = 1; i <= totalHabits; i++) {
-        let rowHtml = `<tr>
-            <td>
-                <span style="font-weight:bold; margin-right:5px;">${i}.</span>
-                <input type="text" class="habit-input" placeholder="Enter habit...">
-            </td>`;
-        for (let day = 1; day <= totalDays; day++) {
-            rowHtml += `<td>
-                <select class="tracker-select habit-select" onchange="updateHabitColor(this)">
-                    <option value=""></option>
-                    <option value="✓">✓</option>
-                    <option value="✗">✗</option>
-                </select>
-            </td>`;
-        }
-        rowHtml += `</tr>`;
-        habitsBody.innerHTML += rowHtml;
-    }
+function draw(){
+  const left=$('scroll').scrollLeft,now=new Date(),isNow=cur===now.getMonth(),days=daysIn(cur),t=$('grid');
+  t.replaceChildren();
+  const head=el('tr',{},t);
+  el('th',{textContent:'Habit'},head);
+  const mark=d=>isNow&&d===now.getDate()-1?'is-today':'';
+  for(let d=0;d<days;d++) el('th',{textContent:d+1,className:mark(d)},head);
+  habits.forEach((h,i)=>{
+    const tr=el('tr',{},t),box=el('div',{className:'name'},el('td',{},tr));
+    el('span',{className:'num',textContent:(i+1)+'.'},box);
+    const name=el('textarea',{value:h.name,rows:1,placeholder:'Enter habit...'},box);
+    const fit=()=>{name.style.height='auto';name.style.height=name.scrollHeight+'px'};
+    name.oninput=()=>{h.name=name.value.replace(/\n/g,' ').trim();save();fit()};
+    name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();name.blur()}};
+    name.onchange=()=>draw();
+    if(isNow) el('span',{className:'streak',textContent:'🔥'+streak(h)},box);
+    if(i<5) el('span',{className:'gap'},box);
+    else el('button',{textContent:'✕',title:'Delete habit',onclick:()=>{
+      ask(`"${h.name||'Habit '+(i+1)}" ko ${MONTHS[cur]} se hatana hai?`,()=>{
+      habits.splice(i,1);
+      localStorage.setItem('tracker_habits',JSON.stringify(habits.map(x=>x.name).filter(Boolean)));
+      save();draw();
+      });
+    }},box);
+    for(let d=0;d<days;d++)
+      el('button',{className:'cell '+cls(h.marks[d]),textContent:h.marks[d],onclick:()=>toggle(i,d)},el('td',{className:mark(d)},tr));
+  });
+  t.querySelectorAll('textarea').forEach(a=>a.style.height=a.scrollHeight+'px');
+  $('add').disabled=habits.length>=10;
+  $('add').textContent=habits.length>=10?'Max 10 habits':`+ Add habit (${habits.length}/10)`;
+  $('scroll').scrollLeft=left;
+}
+function drawChart(){
+  $('chart').replaceChildren();
+  MONTHS.forEach((name,m)=>{
+    const marks=rowsOf(read(key(m),{})).flatMap(h=>h.marks.slice(0,daysIn(m))).filter(Boolean);
+    const g=marks.length?Math.round(marks.filter(v=>v==='✓').length/marks.length*100):0,r=marks.length?100-g:0;
+    el('div',{className:'row',innerHTML:`<div class="tag" style="background:${COLORS[m]}">${name}</div><div class="bar"><div class="done" style="width:${g}%"></div><div class="missed" style="width:${r}%"></div></div><b>${marks.length?g+'% / '+r+'%':'No data'}</b>`},$('chart'));
+  });
+}
+function show(){
+  const chart=$('month').value==='chart';
+  $('monthView').hidden=chart;$('chartView').hidden=!chart;
+  if(chart)return drawChart();
+  cur=+$('month').value;
+  $('delBtn').hidden=cur===0;$('delMenu').hidden=cur!==0;
+  $('delBtn').textContent=`🗑 Delete ${MONTHS[cur]} data`;
+  load();draw();
+  const today=document.querySelector('th.is-today');
+  $('scroll').scrollLeft=today?today.offsetLeft-300:0;
+}
+function remove(list,msg){
+  ask(msg+' Ye wapas nahi aayega.',()=>{list.forEach(m=>localStorage.removeItem(key(m)));show()});
+}
+const delMonth=()=>remove([cur],`${MONTHS[cur]} ka data delete karna hai?`);
+function setTheme(dark){document.documentElement.classList.toggle('dark',dark);$('theme').textContent=dark?'☀️':'🌙'}
 
-    const sleepBody = document.getElementById('sleep-body');
-    sleepHours.forEach(hours => {
-        let rowHtml = `<tr>
-            <td class="hour-label">${hours} hrs</td>`;
-        for (let day = 1; day <= totalDays; day++) {
-            rowHtml += `<td>
-                <select class="tracker-select sleep-select" data-hours="${hours}" data-day="${day}" onchange="updateSleepSelection(this, ${day})">
-                    <option value=""></option>
-                    <option value="●">●</option>
-                </select>
-            </td>`;
-        }
-        rowHtml += `</tr>`;
-        sleepBody.innerHTML += rowHtml;
-    });
-
-    function updateHabitColor(selectElement) {
-        const parentCell = selectElement.parentElement;
-        const value = selectElement.value;
-        parentCell.classList.remove('status-checked', 'status-crossed');
-        selectElement.classList.remove('status-checked', 'status-crossed');
-
-        if (value === '✓') {
-            parentCell.classList.add('status-checked');
-            selectElement.classList.add('status-checked');
-        } else if (value === '✗') {
-            parentCell.classList.add('status-crossed');
-            selectElement.classList.add('status-crossed');
-        }
-    }
-
-    function updateSleepSelection(selectElement, day) {
-        const columnSelects = document.querySelectorAll(`select.sleep-select[data-day="${day}"]`);
-        columnSelects.forEach(select => {
-            if (select !== selectElement) {
-                select.value = ""; 
-            }
-        });
-    }
-
-    function adjustCareerHours(amount) {
-        totalCareerHours += amount;
-        if (totalCareerHours < 0) totalCareerHours = 0; 
-        updateCareerUI();
-    }
-
-    function updateCareerUI() {
-        document.getElementById('careerHoursDisplay').innerText = totalCareerHours;
-        const circle = document.getElementById('progressRing');
-        const radius = circle.r.baseVal.value;
-        const circumference = radius * 2 * Math.PI;
-        circle.style.strokeDasharray = `${circumference} ${circumference}`;
-        const percentage = Math.min(totalCareerHours / careerTarget, 1); 
-        const offset = circumference - (percentage * circumference);
-        circle.style.strokeDashoffset = offset;
-    }
-
-    // --- MONTHLY STORAGE MANAGEMENT ---
-    function getStorageKey() {
-        const month = document.getElementById('monthSelector').value;
-        return `habitTrackerData_${month}`;
-    }
-
-    function saveTracker() {
-        const currentKey = getStorageKey();
-        const trackerData = {
-            name: document.getElementById('userNameInput').value,
-            habitsText: Array.from(document.querySelectorAll('.habit-input')).map(i => i.value),
-            habitsSelection: Array.from(document.querySelectorAll('.habit-select')).map(s => s.value),
-            sleepSelection: Array.from(document.querySelectorAll('.sleep-select')).map(s => s.value),
-            careerHours: totalCareerHours, 
-            notes: document.getElementById('notesArea').value
-        };
-        localStorage.setItem(currentKey, JSON.stringify(trackerData));
-        localStorage.setItem('tracker_global_userName', document.getElementById('userNameInput').value);
-        
-        alert(`Progress for ${document.getElementById('monthSelector').value} successfully saved!`);
-    }
-
-    function loadTracker() {
-        const currentKey = getStorageKey();
-        const saved = localStorage.getItem(currentKey);
-        
-        // Reset UI fields cleanly
-        document.getElementById('notesArea').value = "";
-        totalCareerHours = 0;
-        updateCareerUI();
-        
-        Array.from(document.querySelectorAll('.habit-input')).forEach(i => i.value = "");
-        Array.from(document.querySelectorAll('.habit-select')).forEach(select => {
-            select.value = "";
-            updateHabitColor(select);
-        });
-        Array.from(document.querySelectorAll('.sleep-select')).forEach(select => select.value = "");
-
-        const globalName = localStorage.getItem('tracker_global_userName');
-        if (globalName) document.getElementById('userNameInput').value = globalName;
-
-        if (!saved) return;
-        
-        const data = JSON.parse(saved);
-
-        if(data.name) document.getElementById('userNameInput').value = data.name;
-
-        const habitInputs = document.querySelectorAll('.habit-input');
-        if(data.habitsText) {
-            habitInputs.forEach((input, index) => {
-                if (habitInputs[index]) habitInputs[index].value = data.habitsText[index] || '';
-            });
-        }
-
-        const habitSelects = document.querySelectorAll('.habit-select');
-        if(data.habitsSelection) {
-            habitSelects.forEach((select, index) => {
-                if (habitSelects[index]) {
-                    habitSelects[index].value = data.habitsSelection[index] || '';
-                    updateHabitColor(habitSelects[index]);
-                }
-            });
-        }
-
-        const sleepSelects = document.querySelectorAll('.sleep-select');
-        if(data.sleepSelection) {
-            sleepSelects.forEach((select, index) => {
-                if (sleepSelects[index]) sleepSelects[index].value = data.sleepSelection[index] || '';
-            });
-        }
-
-        if(data.careerHours !== undefined) {
-            totalCareerHours = parseInt(data.careerHours) || 0;
-        }
-        updateCareerUI();
-
-        if(data.notes) document.getElementById('notesArea').value = data.notes;
-    }
-
-    window.onload = loadTracker;
+MONTHS.forEach((m,i)=>el('option',{value:i,textContent:m},$('month')));
+el('option',{value:'chart',textContent:'📊 Year Chart'},$('month'));
+$('month').value=cur;
+$('month').onchange=show;
+$('userName').oninput=$('notes').oninput=save;
+$('add').onclick=()=>{if(habits.length>=10)return;habits.push({name:'',marks:Array(31).fill('')});save();draw();$('grid').querySelector('tr:last-child textarea').focus()};
+$('print').onclick=()=>window.print();
+$('delBtn').onclick=delMonth;
+$('delMenu').onchange=e=>{
+  const v=e.target.value;e.target.value='';
+  if(v==='month')delMonth();
+  if(v==='year')remove(MONTHS.map((_,i)=>i),'Poore saal ka data delete karna hai?');
+};
+$('theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');localStorage.setItem('tracker_theme',dark?'dark':'light');setTheme(dark)};
+const saved=localStorage.getItem('tracker_theme');
+setTheme(saved?saved==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));
+show();
 </script>
-
 </body>
 </html>
