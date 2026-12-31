@@ -128,7 +128,7 @@ function toggle(i,d){
   save();draw();
 }
 function ask(msg,yes){
-  const box=$('ask'),close=()=>box.removeAttribute('open');
+  const box=$('ask'),close=()=>box.close?box.close():box.removeAttribute('open');
   $('askText').textContent=msg;
   $('askNo').onclick=close;
   $('askYes').onclick=()=>{close();yes()};
