@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Habit Tracker</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--soft:#eef2ff;--green:#22c55e;--red:#ef4444}
-:root.dark{--bg:#0f1117;--card:#181b23;--text:#e5e7eb;--muted:#9ca3af;--line:#2c313c;--accent:#818cf8;--soft:#282c4a;color-scheme:dark}
+:root{--bg:#f3f5f8;--card:#fff;--text:#000;--muted:#374151;--line:#e5e7eb;--accent:#4f46e5;--soft:#eef2ff;--green:#22c55e;--red:#ef4444}
+:root.dark{--bg:#0f1117;--card:#181b23;--text:#fff;--muted:#d1d5db;--line:#2c313c;--accent:#818cf8;--soft:#282c4a;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;padding:16px;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:1200px;margin:auto}
@@ -26,8 +26,10 @@ th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-in
 .name{display:flex;align-items:center;gap:4px;width:220px;text-align:left}
 .name textarea{flex:1;min-width:0;width:auto;height:auto;border:none;padding:4px;resize:none;overflow:hidden;line-height:1.35;background:transparent}
 .num{font-weight:700;min-width:20px;text-align:right}
+.name textarea{color:var(--text);font-weight:600;font-size:14px}
+.name textarea::placeholder{color:var(--muted);opacity:1;font-weight:400}
 .name button,.gap{border:none;color:var(--muted);padding:2px 0;width:22px;flex:none}
-.streak{font-size:12px;white-space:nowrap}
+.streak{font-size:12px;font-weight:700;white-space:pre;padding:2px 0 0 26px}
 .cell{width:30px;height:30px;padding:0;border-radius:6px}
 .is-today{background:var(--soft)}
 th.is-today{color:var(--accent)}
@@ -105,19 +107,17 @@ function save(){
   const names=habits.map(h=>h.name).filter(Boolean);
   if(names.length) localStorage.setItem('tracker_habits',JSON.stringify(names));
 }
-function streak(h){
-  const now=new Date();
-  let m=now.getMonth(),d=now.getDate()-1,n=0,marks=h.marks;
-  if(marks[d]!=='✓') d--; // today not done yet: count till yesterday
-  for(let step=0;step<366;step++,d--){
-    if(d<0){
-      m=(m+11)%12; if(m===now.getMonth()) break;
-      const old=h.name&&rowsOf(read(key(m),{})).find(r=>r.name===h.name);
-      if(!old) break;
-      marks=old.marks; d=daysIn(m)-1;
-    }
-    if(marks[d]!=='✓') break;
-    n++;
+function streak(h,i){
+  const now=new Date(),since=read('tracker_reset',{})[h.name]||0,months={};
+  let n=0;
+  for(let k=0;k<334;k++){
+    const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);
+    if(day.getTime()<since)break;
+    const m=day.getMonth(),rows=months[m]||(months[m]=rowsOf(read(key(m),{})));
+    const row=h.name?rows.find(r=>r.name===h.name):rows[i];
+    const v=row?row.marks[day.getDate()-1]:'';
+    if(v==='✓')n++;
+    else if(v==='✗')break; // only a cross breaks the streak; blank days are skipped
   }
   return n;
 }
@@ -150,8 +150,19 @@ function draw(){
     const fit=()=>{name.style.height='auto';name.style.height=name.scrollHeight+'px'};
     name.oninput=()=>{h.name=name.value.replace(/\n/g,' ').trim();save();fit()};
     name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();name.blur()}};
-    name.onchange=()=>draw();
-    if(isNow) el('span',{className:'streak',textContent:'🔥'+streak(h)},box);
+    const before=h.name;
+    name.onchange=()=>{
+      const now=new Date();
+      // a changed habit starts its streak again from today
+      if(cur===now.getMonth()&&h.name&&h.name!==before&&(before||h.marks.some(Boolean))){
+        const reset=read('tracker_reset',{});
+        reset[h.name]=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+        localStorage.setItem('tracker_reset',JSON.stringify(reset));
+        h.marks[now.getDate()-1]='';
+        save();
+      }
+      draw();
+    };
     if(i<5) el('span',{className:'gap'},box);
     else el('button',{textContent:'✕',title:'Delete habit',onclick:()=>{
       ask(`"${h.name||'Habit '+(i+1)}" ko ${MONTHS[cur]} se hatana hai?`,()=>{
@@ -160,6 +171,10 @@ function draw(){
       save();draw();
       });
     }},box);
+    let run=0,best=0;
+    const since=read('tracker_reset',{})[h.name]||0,yr=now.getFullYear();
+    h.marks.slice(0,days).forEach((v,d)=>{if(new Date(yr,cur,d+1).getTime()<since)v='';run=v==='✓'?run+1:v==='✗'?0:run;best=Math.max(best,run)});
+    el('div',{className:'streak',textContent:`🔥 Streak ${streak(h,i)}  ·  `+`🏆 Max ${best}`},box.parentElement);
     for(let d=0;d<days;d++)
       el('button',{className:'cell '+cls(h.marks[d]),textContent:h.marks[d],onclick:()=>toggle(i,d)},el('td',{className:mark(d)},tr));
   });
