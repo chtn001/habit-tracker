@@ -54,7 +54,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr}
 .note{position:relative;color:#1e3a8a;box-shadow:0 4px 10px #0003;font-size:13px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;animation:stick .35s ease-out}
 .note::before{content:"";position:absolute;top:-10px;left:50%;width:58px;height:19px;margin-left:-29px;background:rgba(190,150,100,.6)}
 .square{width:180px;height:180px;padding:34px 12px 34px}
-.strip{width:230px;min-height:52px;padding:14px 50px 8px 10px;font-size:12px}
+.strip{width:230px;min-height:58px;padding:26px 50px 8px 10px;font-size:12px}
 .note .text{display:block;max-height:100%;overflow:auto}
 .note .date{position:absolute;top:12px;right:10px;font-size:11px;font-weight:700;color:#374151}
 .note .acts{position:absolute;right:4px;bottom:4px;display:flex}
@@ -266,7 +266,7 @@ function pickType(t){
   noteType=t;
   const sq=t==='square';
   $('tSquare').classList.toggle('on',sq);$('tStrip').classList.toggle('on',!sq);
-  $('palette').hidden=$('noteDate').hidden=!sq;
+  $('palette').hidden=!sq;
   $('noteText').maxLength=sq?120:40;
   $('noteText').value=$('noteText').value.slice(0,sq?120:40);
   $('noteText').placeholder=`Note likho (max ${sq?120:40} akshar)`;
@@ -283,7 +283,7 @@ $('notesBtn').onclick=()=>{$('notesPanel').hidden=!$('notesPanel').hidden;drawNo
 $('noteAdd').onclick=()=>{
   const text=$('noteText').value.trim(),list=notes();
   if(!text||list.length>=5)return;
-  list.push({id:Date.now(),type:noteType,text,paper,pen:$('pen').value,date:noteType==='square'?$('noteDate').value:'',
+  list.push({id:Date.now(),type:noteType,text,paper,pen:$('pen').value,date:$('noteDate').value,
     tilt:Math.round(Math.random()*8-4),drop:Math.round(Math.random()*18)});
   $('noteText').value='';$('noteDate').value='';
   saveNotes(list);
